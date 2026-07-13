@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Minimalist Music Streamer",
+    "slug": "minimalist-music-streamer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/adaptive-icon.png",
+    "scheme": "musicstreamer",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.minimalistmusic.streamer",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "platforms": ["ios", "android", "web"],
+    "sdkVersion": "54.0.0",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
