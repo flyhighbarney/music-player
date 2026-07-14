@@ -38,6 +38,14 @@ export default function ArtistScreen() {
 
   const headerOpacity = scrollY.interpolate({ inputRange: [200, 350], outputRange: [0, 1], extrapolate: 'clamp' });
 
+  const handleBack = () => {
+    if (router.canGoBack?.()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   const handlePlay = (song: typeof POPULAR_SONGS[0]) => {
     const tracks = POPULAR_SONGS.map((s) => ({ id: s.id, title: s.title, artist: ARTIST.name, artwork: s.artwork, duration: 240 }));
     setQueue(tracks);
@@ -51,7 +59,7 @@ export default function ArtistScreen() {
       <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top, opacity: headerOpacity }]}>
         <BlurView intensity={32} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={styles.stickyInner}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <Pressable onPress={handleBack} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={20} color={Colors.onSurface} />
           </Pressable>
           <Text style={styles.stickyName}>{ARTIST.name}</Text>

@@ -292,3 +292,283 @@ Use environment variables for configuration.
 Provide meaningful commit messages and document major architectural decisions as the project evolves.
 
 Treat this as a long-term maintainable application rather than a prototype.
+
+
+15. Music Provider Abstraction
+
+Design the application around a provider-agnostic interface.
+
+Each provider should implement capabilities such as:
+
+Authentication (if required)
+Search
+Song metadata
+Album metadata
+Artist metadata
+Playlist metadata
+Recommendations
+Artwork
+Lyrics (if supported)
+Playback URL retrieval (when authorized)
+Download support (when authorized)
+User library (if supported)
+
+The app should detect provider capabilities at runtime so unsupported features are gracefully hidden or disabled.
+
+16. API Normalization Layer
+
+Different providers return different schemas.
+
+Create a normalization layer that maps provider-specific responses into shared domain models.
+
+Example models:
+
+Song
+Artist
+Album
+Playlist
+Track
+User
+Recommendation
+SearchResult
+PlaybackSource
+
+The UI should never consume raw provider responses directly.
+
+17. Playback Lifecycle
+
+Implement a complete playback lifecycle.
+
+Support:
+
+Preparing media
+Buffering
+Playing
+Paused
+Seeking
+Finished
+Error recovery
+Stream refresh if URLs expire
+Queue restoration after app restart
+
+Maintain synchronization between the player state and application state.
+
+18. Download Architecture
+
+Separate downloading from playback.
+
+The Download Manager should:
+
+Queue downloads
+Limit concurrent downloads
+Retry failed downloads
+Verify file integrity
+Track storage usage
+Detect duplicate downloads
+Clean orphaned files
+Support background downloading where the platform permits
+
+Offline playback should always prefer verified local files before requesting remote playback.
+
+19. Media Cache
+
+Implement a multi-layer cache.
+
+Cache:
+
+Metadata
+Album artwork
+Search results
+Recommendations
+User profile
+Recently played
+Queue
+Lyrics (if supported)
+
+Use expiration policies and cache invalidation.
+
+20. Analytics & Diagnostics
+
+Create an internal analytics layer.
+
+Track:
+
+App launches
+Search latency
+Playback failures
+Download failures
+Provider response times
+API errors
+Cache hit rate
+Player crashes
+
+Analytics should be abstracted so providers can be swapped without changing application code.
+
+21. Error Recovery
+
+Implement graceful recovery.
+
+Handle:
+
+No internet
+Provider unavailable
+Authentication expired
+Metadata unavailable
+Playback unavailable
+Download interrupted
+Corrupt cache
+SQLite errors
+API rate limiting
+
+Always show meaningful user-friendly error messages.
+
+22. Security
+
+Follow security best practices.
+
+Requirements:
+
+Never expose API keys
+Store tokens securely
+Refresh expired tokens
+Certificate pinning where appropriate
+Secure local storage
+Encrypt sensitive local data
+Validate backend responses
+Sanitize user input
+Protect against replay attacks where applicable
+23. Accessibility
+
+Support accessibility from the beginning.
+
+Include:
+
+Screen reader labels
+Dynamic text sizes
+Reduced motion
+High contrast support
+Keyboard navigation where supported
+Proper touch target sizes
+24. Testing Strategy
+
+Implement multiple testing layers.
+
+Include:
+
+Unit tests
+Integration tests
+Component tests
+End-to-end tests
+API tests
+Provider mock tests
+Offline tests
+Download tests
+Playback tests
+
+Mock providers should allow the app to run without connecting to real services.
+
+25. CI/CD
+
+Configure automated pipelines.
+
+Include:
+
+Linting
+Type checking
+Unit testing
+Build verification
+Dependency auditing
+Automatic versioning
+Release notes
+Preview builds
+Production builds
+26. Configuration System
+
+Create a centralized configuration layer.
+
+Support:
+
+Development
+Staging
+Production
+Provider configuration
+Feature flags
+Logging levels
+API endpoints
+Build-time configuration
+Runtime configuration
+27. Logging
+
+Implement structured logging.
+
+Log:
+
+Network requests
+Playback events
+Download events
+Authentication events
+Cache events
+Database operations
+Provider failures
+
+Support different log levels:
+
+Debug
+Info
+Warning
+Error
+28. Dependency Injection
+
+Avoid directly instantiating services.
+
+Inject:
+
+Providers
+API clients
+Storage
+Download manager
+Player service
+Cache
+Analytics
+Logger
+
+This allows swapping implementations without modifying business logic.
+
+29. Feature Flags
+
+Build a feature flag system.
+
+Allow enabling/disabling features such as:
+
+Downloads
+Lyrics
+Recommendations
+Experimental UI
+New providers
+Crossfade
+Equalizer
+Spatial audio
+
+without requiring code changes.
+
+30. Future Expansion
+
+Design the architecture so future features require minimal changes.
+
+Possible future additions include:
+
+Podcasts
+Audiobooks
+Local device music
+Radio stations
+Chromecast
+AirPlay
+Wear OS
+Apple Watch
+Desktop clients
+Web client
+Multi-device synchronization
+Shared playlists
+Collaborative playlists
+AI-generated playlists
+Smart recommendations

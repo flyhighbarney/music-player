@@ -17,9 +17,17 @@ function formatTime(seconds: number) {
 export default function NowPlayingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { currentTrack, isPlaying, progress, shuffle, repeat, togglePlay, toggleShuffle, cycleRepeat, next, prev } = usePlayerStore();
+  const { currentTrack, isPlaying, progress, shuffle, repeat, favoriteTrackIds, togglePlay, toggleShuffle, cycleRepeat, next, prev, toggleFavorite } = usePlayerStore();
   const rotation = useRef(new Animated.Value(0)).current;
   const rotationAnim = useRef<Animated.CompositeAnimation | null>(null);
+
+  const handleBack = () => {
+    if (router.canGoBack?.()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
 
   useEffect(() => {
     if (isPlaying) {
@@ -37,38 +45,34 @@ export default function NowPlayingScreen() {
   if (!currentTrack) return null;
 
   const elapsed = currentTrack.duration * progress;
+  const isFavorite = favoriteTrackIds.includes(currentTrack.id);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      {/* Atmospheric background */}
       <Image source={{ uri: currentTrack.artwork }} style={styles.bgArt} contentFit="cover" blurRadius={60} />
       <View style={styles.bgOverlay} />
 
-      {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
+        <Pressable onPress={handleBack} hitSlop={12}>
           <Ionicons name="chevron-down" size={32} color={Colors.onSurface} />
         </Pressable>
         <View style={styles.dragHandle} />
-        <Pressable hitSlop={12}>
-          <Ionicons name="ellipsis-vertical" size={24} color={Colors.onSurface} />
+        <Pressable onPress={() => router.push('/library')} hitSlop={12}>
+          <Ionicons name="library" size={24} color={Colors.onSurface} />
         </Pressable>
       </View>
 
-      {/* Track info */}
       <View style={styles.trackInfo}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.trackTitle}>{currentTrack.title}</Text>
           <Text style={styles.trackArtist}>{currentTrack.artist}</Text>
         </View>
-        <Pressable hitSlop={12}>
-          <Ionicons name="heart-outline" size={28} color={Colors.primary} />
+        <Pressable hitSlop={12} onPress={() => toggleFavorite(currentTrack.id)}>
+          <Ionicons name={isFavorite ? 'heart' : 'heart-outline'} size={28} color={isFavorite ? Colors.primary : Colors.onSurfaceVariant} />
         </Pressable>
       </View>
 
-      {/* Artwork */}
       <View style={styles.artworkContainer}>
-        {/* Orbital rings */}
         <View style={[styles.ring, { width: '100%', height: '100%' }]} />
         <View style={[styles.ring, { width: '85%', height: '85%' }]} />
         <View style={[styles.ring, { width: '70%', height: '70%', borderColor: 'rgba(255,255,255,0.2)' }]} />
@@ -82,9 +86,7 @@ export default function NowPlayingScreen() {
         </BlurView>
       </View>
 
-      {/* Controls */}
       <View style={styles.controls}>
-        {/* Progress */}
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
         </View>
@@ -93,7 +95,6 @@ export default function NowPlayingScreen() {
           <Text style={styles.timeLabel}>{formatTime(currentTrack.duration)}</Text>
         </View>
 
-        {/* Playback buttons */}
         <View style={styles.playbackRow}>
           <Pressable onPress={toggleShuffle} hitSlop={12}>
             <Ionicons name="shuffle" size={24} color={shuffle ? Colors.primary : Colors.onSurfaceVariant} />
@@ -118,13 +119,12 @@ export default function NowPlayingScreen() {
           </Pressable>
         </View>
 
-        {/* Utility buttons */}
         <View style={styles.utilRow}>
-          <Pressable style={styles.utilBtn}>
+          <Pressable style={styles.utilBtn} onPress={() => router.push('/search')}>
             <Ionicons name="musical-notes-outline" size={22} color={`${Colors.onSurfaceVariant}66`} />
-            <Text style={styles.utilLabel}>Lyrics</Text>
+            <Text style={styles.utilLabel}>Discover</Text>
           </Pressable>
-          <Pressable style={styles.utilBtn}>
+          <Pressable style={styles.utilBtn} onPress={() => router.push('/library')}>
             <Ionicons name="list-outline" size={22} color={`${Colors.onSurfaceVariant}66`} />
             <Text style={styles.utilLabel}>Up Next</Text>
           </Pressable>

@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassContainer } from './GlassContainer';
 import { Colors, Radius, Spacing, Typography } from '../theme';
@@ -10,11 +11,13 @@ import { usePlayerStore } from '../stores/playerStore';
 export function MiniPlayer() {
   const { currentTrack, isPlaying, progress, togglePlay } = usePlayerStore();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const miniPlayerBottom = 56 + Spacing.base + insets.bottom;
 
   if (!currentTrack) return null;
 
   return (
-    <Pressable onPress={() => router.push('/now-playing')} style={styles.wrapper}>
+    <Pressable onPress={() => router.push('/now-playing')} style={[styles.wrapper, { bottom: miniPlayerBottom }]}> 
       <GlassContainer style={styles.glass}>
         <View style={styles.progressBg}>
           <View style={[styles.progressFill, { width: `${progress * 100}%` as any }]} />
@@ -44,6 +47,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.glassBorder,
+    zIndex: 10,
+    elevation: 10,
   },
   glass: { width: '100%' },
   progressBg: {
